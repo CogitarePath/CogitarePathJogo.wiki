@@ -1,3 +1,7 @@
+# Setup
+Lanterna: precisa de um objeto vazio que siga a direção e rotação da câmera. Nele, adiciona um componente "Light" e o script da lanterna. No inspector, coloque o script de controle da barra de sanidade e o objeto da ui correspondente a luz no ícone da lanterna. A imagem barra de bateria da UI deve ter o nome 'flashlight'
+Luz UV: em um objeto com um 'collider' (pode ser o mesmo do outro script) que também siga a câmera, coloque o script e selecione o script da lantera no atributo.
+
 ## Lantern
 Função esperada: ao clicar no botão esquerdo do mouse, a lanterna ativa com luz branca saindo da câmera e o ícone da lanterna na interface também fica com cor. Enquanto estivar assim, a barra na interface diminui com o tempo, baseado em um valor da bateria. Ao clicar no botão direito o ícone da interface e a luz ficam roxos, parando inimigos que entrem em um alcance. Nesse modo, a bateria dimnui mais. 
 Quando a bateria acabar, a lanterna imediatamente apaga em ambas funções são desativadas.
