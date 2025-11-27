@@ -6,6 +6,7 @@
  O movimento consiste basicamente nisso, sendo também aplicada uma força para manter o jogador no chão (através do VerticalVelocity, que antes era multiplicada pela gravidade, mas foi retirado para alguns testes). Essa força pega o character controller do personagem e usa o Move do mesmo para faze-lo cair se estiver em uma altura mais alta, conforme o resultado de uma verificação.
  Abaixo, estarão os trechos de código com uma explicação breve de suas funcionalidades dentro do script:
 
+# Start
 ```csharp
   GameObject UICleanerRef = GameObject.FindGameObjectWithTag("UICleaner");
  if(UICleanerRef != null)
@@ -18,9 +19,35 @@ if (animator == null)
     animator = GetComponent<Animator>();
 }
 ```
+
 ```csharp
+ Cursor.lockState = CursorLockMode.Locked;
+ IsRunning = false;
+ UIcleanerScript.ControlAnimations(animator, true, "Normal_Idle");
+ MaxStamina = 100;
+ Stamina.maxValue = MaxStamina;
+ ActualStamina = MaxStamina;
+ Stamina.value = ActualStamina; 
 ```
+
+
+# Update
 ```csharp
+  Stamina.value = ActualStamina;
+  if (freeze) return;
+  GroundVerify();
+  MyInput();
+  MovePlayer();
+
+  // Corrigido: inicia a corrotina apenas uma vez
+  if (!IsRunning && ActualStamina < MaxStamina && !isResting)
+  {
+      StartCoroutine(Resting(1f));
+  }
+  if (IsRunning)
+  {
+      FlashlightScript.isOn = false;
+  }
+  }
 ```
-```csharp
-```
+#
