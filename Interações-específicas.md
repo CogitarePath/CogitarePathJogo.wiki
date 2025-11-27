@@ -16,4 +16,28 @@ public class ShowKeypad : InterfaceInteraction, IPlayerInteraction
 
     private GameObject interactDoor;
 ```
-keyNumber: o elemento de texto da interf
+generatedScript: o script DoorPassword do prefab do painel instanciado.
+objectVisible: verifica se existe uma instância do painel visível na sala.
+doorBody/doorHinge: o rigidbody/HingeJoint da porta que será aberta.
+interactDoor: o objeto contendo o colisor com a interação para entrar na delegacia.
+
+### Método Start
+
+```csharp
+    void Start()
+    {
+        if(!objectVisible){
+            lookMessage = "Digitar Senha (Aperte E)";
+            actionMessage = lookMessage;
+        }
+        InteractableId = GlobalUtility.CreateObjectId(gameObject);
+
+        doorBody = GetComponentInChildren<Rigidbody>();
+        doorHinge = GetComponentInChildren<HingeJoint>();
+        
+        doorBody.freezeRotation = true;
+
+        interactDoor = GetComponentInChildren<SceneChangeInteraction>().gameObject;
+    }
+```
+
