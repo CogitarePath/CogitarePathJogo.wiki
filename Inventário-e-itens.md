@@ -66,7 +66,6 @@ public class InventoryControl : MonoBehaviour
 - itemImages: imagens de cada item do inventário nos espaços.
 - amountSprites: os sprites 2D dos números desenhados para as quantidades no inventário. Cada índice da lista deve contar a imagem com o número correspondente ao valor do índice mais 1 (já que os índices iniciam no 0, mas quando se tem 0 de um item, a quantidade não é mostrada).
 
-
 ## Start
 
 ```csharp
@@ -145,7 +144,7 @@ Chamado por todos os objetos que precisam de um item do jogador para realizar um
 Procura se um dos itens no inventário é o item necessário pelo nome e, ao achar, tira a quantidade utilizada na ação e, se usar toda a quantidade do item, remove ele do inventário.
 
 
-UpdateInventoryUI
+## UpdateInventoryUI
 Chamado sempre que há alguma alteração no inventário, para que ela apareça na interface
 
 ```csharp
@@ -182,14 +181,56 @@ public class Inventory : InventoryControl
 ```
 
 - interactionMessage: texto na interface que aparece quando o jogador olha para ou interage com um objeto.
-- hasInteractionMessage: verifica se há alguma mensagem de interação temporária na tela.
+- hasInteractionMessage: verifica se há alguma mensagem de interação especial na tela.
 
-## Métodos de colisã
+## Métodos de colisão para interagir
+
+```csharp
+ void OnTriggerStay(Collider other)
+    {
+        // verifica se o objeto tem o script de interação
+        if (other.gameObject.TryGetComponent<IPlayerInteraction>(out IPlayerInteraction itemScript))
+        {
+            Interact(itemScript);
+        }
+    }
+
+    void OnTriggerExit(Collider other)
+    {
+        if (!hasInteractionMessage)
+        {
+            interactionMessage.text = "";
+        }
+    }
+```
+Enquanto o jogador estiver em um colisor 'Trigger', busca se ele possui o script para interações.
+Quando o jogador sair da área do 'Trigger', remove a mensagem de interação, caso não haja mensagem especial sendo mostrada.
+
+## Interact
+
+```csharp
+private void Interact(IPlayerInteraction itemScript)
+    {      
+            if (Input.GetKeyDown(KeyCode.E))
+            {
+                StartCoroutine(DisplayMessage(itemScript, itemScript.Interaction()));
+            Debug.Log(itemScript);
+                return;
+            }
+            if (!hasInteractionMessage)
+            {
+                interactionMessage.text = itemScript.LookMessage();
+            }
+      
+        }
+```
+Se o jogador apertar E, chama o método de interação do objeto e uma Coroutine para mostrar a mensagem resultante da interação. Se não houver nenhuma mensagem especial aparecendo, mostra a mensagem
 
 
 ```csharp
     IEnumerator DisplayMessage(IPlayerInteraction itemScript, bool interactionCompleted)
     {
+        Debug.Log("Message");
         //mostra a mensagem por 4 segundos e depois apaga ela
         hasInteractionMessage = true;
         interactionMessage.text = itemScript.InteractionMessage(interactionCompleted);
@@ -197,9 +238,8 @@ public class Inventory : InventoryControl
         interactionMessage.text = "";
         hasInteractionMessage = false;
     }
-
 ```
-Quando o jogador pressionar E, realiza a ação do objeto e mostra o texto correspondente por alguns segundos. Enquanto mostra a mensagem, ‘hasInteractionMessage’ é verdadeiro
+Quando o jogador pressionar E, realiza a ação do objeto e chama o método 'InteractionMessage' do objeto, usando o valor retornado pelo método de interação para mostrar a mensagem correspondente. Enquanto mostra a mensagem, ‘hasInteractionMessage’ é verdadeiro. Isso impede 
 
 
 Interactable
