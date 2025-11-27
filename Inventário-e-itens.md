@@ -204,7 +204,7 @@ public class Inventory : InventoryControl
     }
 ```
 Enquanto o jogador estiver em um colisor 'Trigger', busca se ele possui o script para interações.
-Quando o jogador sair da área do 'Trigger', remove a mensagem de interação, caso não haja mensagem especial sendo mostrada.
+Quando o jogador sair da área do 'Trigger', remove a mensagem de interação, caso não haja mensagem especial sendo mostrada. Isso permite com que a mensagem padrão aparece apenas quando o jogador está na área do objeto e mantém a mensagem especial na tela mesmo quando ele sair.
 
 ## Interact
 
@@ -239,11 +239,11 @@ Se o jogador apertar E, chama o método de interação do objeto e uma Coroutine
         hasInteractionMessage = false;
     }
 ```
-Quando o jogador pressionar E, realiza a ação do objeto e chama o método 'InteractionMessage' do objeto, usando o valor retornado pelo método de interação para mostrar a mensagem correspondente. Enquanto mostra a mensagem, ‘hasInteractionMessage’ é verdadeiro. Isso impede 
+Quando o jogador pressionar E, realiza a ação do objeto e chama o método 'InteractionMessage' do objeto, usando o valor retornado pelo método de interação para mostrar a mensagem correspondente. Enquanto mostra a mensagem, ‘hasInteractionMessage’ é verdadeiro. Isso mantém a mensagem especial na tela por mais tempo.
 
 
-Interactable
-Classe abstrata (não é instanciada) com atributos e métodos para os objetos com interação
+# Interactable
+Classe abstrata (não é instanciada) com atributos e métodos para todos os objetos com interação
 
 ```csharp
 public abstract class Interactable : MonoBehaviour
@@ -252,7 +252,20 @@ public abstract class Interactable : MonoBehaviour
     [SerializeField] protected string lookMessage;
     [SerializeField] protected string failMessage;
 
+}
+```
+actionMessage: mensagem que aparece quando o jogador aperta ‘E’ e o objeto realiza sua ação
+lookMessage: mensagem que aparece enquanto o jogador olha para o objeto sem interagir, indicando como ele deve usar o objeto
+failMessage: aparece caso a interação falhe (o jogador não possui o item necessário, por exemplo)
+
+# InteractableSave
+Classe que herda os atributos de Interactable e possui atributos e método para os objeto que precisam ter seu estado salvo.
+
+```csharp
+public abstract class InteractableSave : Interactable
+{
     [SerializeField] protected bool destroyObj;
+
     // guarda se o objeto já realizou sua ação
     public bool WasUsed;
 
@@ -262,14 +275,11 @@ public abstract class Interactable : MonoBehaviour
     public abstract void LoadUsed();
 }
 ```
-actionMessage: mensagem que aparece quando o jogador aperta ‘R’ e o objeto realiza sua ação
-lookMessage: mensagem que aparece enquanto o jogador olha para o objeto sem interagir, indicando como ele deve usar o objeto
-failMessage: aparece caso a interação falhe (o jogador não possui o item necessário, por exemplo)
+
 destroyObj: se verdadeira, o objeto é destruído quando o jogador interage
 wasUsed: usada para salvar se o objeto já realizou sua função
 InteractableId: id do objeto no arquivo de salvamento, correspondente aos dados salvo dele.
-LoadUsed(): método abstrato (pode ser sobrescrito e reutilizado por outras classes) que carrega o objeto como se já tivesse sido interagido após a troca de cena. Caso haja uma animação ou efeito sonoro, pode realizar a ação sem tocá-los. É diferente para cada objeto
-
+LoadUsed(): método abstrato (pode ser sobrescrito e reutilizado por outras classes) que carrega o objeto como se já tivesse sido interagido após a troca de cena. É diferente para cada objeto.
 
 
 InterfaceInteraction
