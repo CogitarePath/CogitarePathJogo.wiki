@@ -19,6 +19,7 @@ if (animator == null)
     animator = GetComponent<Animator>();
 }
 ```
+ - Essa parte do start serve para pegar algumas referências que são utilizadas para funcionalidades e as animações da Luiza. O UICleaner possui um método para administrar as animações e além disso, um para limpar objetos, sendo útil para diferentes scripts do jogo. Se o tal componente não existir, no caso do Animator, ele pegará o componente de animação do jogador. Agora, para o UICleaner, se o objeto com uma tag específica ("UICleaner") existir, ele pegará o componente desse objeto e fará a variável UICleanerScript referenciar ao script dentro do objeto. O charactercontroller é pego direto sem verificação, porém, o mesmo se encontra dentro do objeto do player, dificultando possíveis erros.
 
 ```csharp
  Cursor.lockState = CursorLockMode.Locked;
@@ -29,7 +30,7 @@ if (animator == null)
  ActualStamina = MaxStamina;
  Stamina.value = ActualStamina; 
 ```
-
+- Essa parte do código serve para que possamos configurar os estados iniciais da Luiza, aplicando: o mouse fixado na tela, a corrida como falsa, a animação de idle como verdadeira, a estamina máxima como 100, qual será o valor inicial da estamina (igual ao valor maximo), e algumas referências para que a diminuição de esstamina ocorra e a barra de estamina (a qual é um slider), rode perfeitamente.
 
 # Update
 ```csharp
@@ -38,8 +39,6 @@ if (animator == null)
   GroundVerify();
   MyInput();
   MovePlayer();
-
-  // Corrigido: inicia a corrotina apenas uma vez
   if (!IsRunning && ActualStamina < MaxStamina && !isResting)
   {
       StartCoroutine(Resting(1f));
@@ -50,4 +49,195 @@ if (animator == null)
   }
   }
 ```
-#
+ - Atualiza constantemente o valur da barra de estamina com o valor da estamina atual (variável). Também verifica se o jogador está congelado (freeze), se estiver, suspende o código a partir da mesma linha, senão, roda os 3 métodos: GroundVerify(), MyInput() e MovePlayer.
+ Além disso, também faz duas verificações: se não estiver correndo e a estamina estiver abaixo do máximo e também já não estiver em estado de "Descanso", inicia a coroutina de recuperação de estamina: Resting(1f), passando um valor float que será o valor de recuperação. O segundo verifica se o jogador está correndo para impedir do jogador de ativar a lanterna enquanto corre e outros bugs visuais.
+
+# MyInput
+```csharp
+    private void MyInput()
+    {
+        horizontalInput = UnityEngine.Input.GetAxisRaw("Horizontal");
+        verticalInput = UnityEngine.Input.GetAxisRaw("Vertical");
+    }```
+- O MyInput serve para que possamos pegar os inputs do jogador e utiliza-los para aplicar uma movimentação mais personalizada e dinâmica dentro do PlayerMove.
+
+# GroundVerify
+```csharp
+  private void GroundVerify()
+  {
+      Vector3 rayOrigin = characterController.bounds.center;
+      float rayLength = (characterController.height / 2f) + 0.1f;
+      IsGrounded = Physics.Raycast(rayOrigin, Vector3.down, rayLength, WhatIsGround);
+  }```
+- Esse método é chamado no Update para haja uma constante verificação do estado do "IsGrounded". Essa verificação é feita através do lançamento de um RayCast originado do centro do CharacterController do Player, determinando a largura do raio com base no tamanho do jogador. Se o raio bater em um objeto com a layer "IsGrounded", essa variável será verdadeira, senão, será falsa.
+
+# PlayerMove
+
+```csharp
+   moveDirection = orientation.forward * verticalInput + orientation.right * horizontalInput;
+   moveDirection.y = 0;
+   Vector3 move = moveDirection.normalized * moveSpeed;
+
+   if (IsGrounded) // Se estiver no chão, aplicará uma leve força vertical para mante-lo nele
+   {
+       if (verticalVelocity < 0)
+           verticalVelocity = -2f; // fixa o player ao chão sem tremer
+   }
+   else
+   {
+       verticalVelocity += -90;
+   }
+   // Aplicação da gravidade, no caso, aplica uma força vertical que antes era potencializada com o GravityStrength, mas foi mudado para testes
+
+   Vector3 finalMove = move;
+   finalMove.y = verticalVelocity;
+   // Aplica o movimento no eixo Y, no caso, faz a personagem ir até o chão
+
+   characterController.Move(finalMove * Time.deltaTime);
+
+   Vector3 lookDirection = orientation.forward;
+   lookDirection.y = 0f;
+   lookDirection.Normalize();
+
+   characterController.Move((move + new Vector3(0, 0)) * Time.deltaTime);
+   if (lookDirection != Vector3.zero)
+   {
+       transform.forward = lookDirection;
+   }
+```
+ - Essa parte do MovePlayer serve especificamente para aplicar a movimentação para frente do jogador e a gravidade. Funciona da seguinte forma: Pegamos a frente do jogador utilizando os inputs e outros parâmetros, atribuindo ao Vector3 moveDirection (que possuírá um Y = 0 para evitar que o jogador possa voar para cima e outros problemas). Assim, criamos uma variável local chamada move que conforme avançarmos no código, definirá a movimentação final.
+ A movimentação é aplicada diretamente no CharacterController do jogador e posteriormente, a gravidade também é aplicada. Sobre a gravidade, ela só é aplicada ao jogador caso ele não esteja "No Chão", estado o qual é verificado através de um RayCast de outro método. Caso não esteja, aplica uma verticalVelocity de -90 (vai diminuindo até o jogador chegar ao chão) e atribue isso dentro do CharacterController.Move().
+ Por fim, se o lookDirection for diferente de 0, aplica o forward em direção ao lookDirection.
+
+```csharp
+   if (horizontalInput != 0 || verticalInput != 0) // Verifica se está tendo inputs
+   {
+       UIcleanerScript.CleanInterface(PlayerCam, FreeLockCams, true, false);
+       UIcleanerScript.ControlAnimations(animator, false, "Run", "Normal_Idle", "IdleLantern", "Crouch");
+       IsRunning = false;
+
+       if (!FlashlightScript.isOn)
+       {
+           FlashlightScript.CantUse = true;
+           UIcleanerScript.ControlAnimations(animator, false, "WalkWithFlash");
+           UIcleanerScript.ControlAnimations(animator, true, "Walk");
+       }
+       else
+       {
+           FlashlightScript.CantUse = false;
+           UIcleanerScript.ControlAnimations(animator, false, "Walk");
+           UIcleanerScript.ControlAnimations(animator, true, "WalkWithFlash");
+       }
+```
+ -
+
+```csharp
+            moveSpeed = 2 + MoveSpeedVar;
+
+        StopCoroutine(WaitTimeRoutine);
+        SwitchtoFreeLock = false;
+
+        if (UnityEngine.Input.GetKey(KeyCode.LeftShift) && ActualStamina > 0)
+        {
+            FlashlightScript.CantUse = true;
+            IsRunning = true;
+            UIcleanerScript.ControlAnimations(animator, false, "Walk", "WalkWithFlash", "Crouch");
+            UIcleanerScript.ControlAnimations(animator, true, "Run");
+
+            SoundManagerScript.PlayAudio(SoundManagerScript.SoundEffectSource, PlayerEffects[1]);
+            moveSpeed = RunningSpeed + MoveSpeedVar;
+            ActualStamina -= Time.deltaTime * 10;
+
+        }
+
+        // Se o jogador apertar o shift e a estamina for maior que 0, toca a animação de corrida, aumenta a velocidade e diminui de forma dinâmica estamina
+        
+        if (UnityEngine.Input.GetKey(KeyCode.V))
+        {
+            IsRunning = false;
+            isCrouching = !isCrouching;
+            UIcleanerScript.ControlAnimations(animator, false, "Walk", "WalkWithFlash", "Run", "Normal_Idle");
+            UIcleanerScript.ControlAnimations(animator, true, "Crouch");
+            moveSpeed = MoveSpeedVar / 2;
+            ActualStamina -= Time.deltaTime * 1;
+            PatrolEnemy.shadowEnemyRange = PatrolEnemy.shadowEnemyRange / 2;
+            // Fazer diminuir o alcance dos inimigos Sombra de Bruxa
+        }
+            SoundManagerScript.PlayAudio(SoundManagerScript.SoundEffectSource, PlayerEffects[0]);
+    }
+    else
+    {
+        SoundManagerScript.StopAudio(SoundManagerScript.SoundEffectSource);
+        FlashlightScript.CantUse = false;
+        IsRunning = false;
+
+        if (!FlashlightScript.isOn)
+        {
+            Debug.Log("Estado da animação: Idle normal");
+            UIcleanerScript.ControlAnimations(animator, false, "Walk", "WalkWithFlash", "IdleLantern", "Run", "Crouch");
+            UIcleanerScript.ControlAnimations(animator, true, "Normal_Idle");
+        }
+        else if (FlashlightScript.isOn)
+        {
+            UIcleanerScript.ControlAnimations(animator, false, "Walk", "WalkWithFlash", "Run", "Crouch", "Normal_Idle");
+            UIcleanerScript.ControlAnimations(animator, true, "IdleLantern");
+
+            Debug.Log("Estado da animação: Idle lanterna");
+        }
+        if (!SwitchtoFreeLock)
+        {
+            WaitTimeRoutine = StartCoroutine(WaitTime());
+        }
+        // Se não ter trocado as câmeras para o modo livre, inicia a coroutina para contar o tempo
+    }
+}
+```
+ - 
+
+```csharp
+   private IEnumerator WaitTime()
+   {
+       SwitchtoFreeLock = true;
+       yield return new WaitForSeconds(60);
+       Debug.Log("Estado da Coroutine WaitTime: Rodando!");
+       UIcleanerScript.CleanInterface(PlayerCam, FreeLockCams, false, true);
+   }
+   // Espera 60 segundos que o jogador esteja AFK para trocar para as câmeras livres
+```
+ - Esse método serve para aplicar uma mecânica de "AFK", ou seja, quando o jogador estiver parado por muito tempo, sua câmera será trocada para outra com liberddade na sua rotação. Primeiro atribuirmos o boolean "SwitchtoFreeLock" como verdadeiro, logo depois aplicando um WaitForSeconds para criar o tempo que o jogo esperará por algum input para determinar se irá setar a câmera secundária e por fim, utiliza de um método do UICleaner (o qual remove e ativa objetos), para desativar a PlayerCam e ativar a FreelockCam (a qual é a secundária).
+
+```csharp
+ private IEnumerator Resting(float DelayTime)
+ {
+     isResting = true;
+
+     // Espera o tempo configurado
+     yield return new WaitForSeconds(DelayTime);
+
+     // Recupera a stamina gradualmente
+     while (!IsRunning && ActualStamina < MaxStamina)
+     {
+         ActualStamina += Time.deltaTime * 15f; // taxa de recuperação
+         if (ActualStamina > MaxStamina)
+             ActualStamina = MaxStamina;
+
+         Stamina.value = ActualStamina;
+         yield return null; // espera 1 frame
+     }
+
+     isResting = false;
+ }
+```
+ - Uma coroutina para restaurar a estamina do jogador aos poucos, de forma dinâmica. Primeiro aplica o IsResting como verdadeiro, para que não sejam iniciadas inúmeras coroutinas ao mesmo tempo (conforme está na verificação do Update) e depois aplica um WaitForSeconds para que o código abaixo não seja rodado instantaneamente e várias vezes. Assim, inicia um loop que irá se manter enquanto o jogador não estiver correndo e a estamina for abaixo do máximo. Aplica um aumento contínuo e leve na estamina atual usando o Time.deltaTime * 15f e se mantém verificando se a estamina atual é maior que o máximo, para assim, deixa-la sem nenhum possível aumento (não ultrapassar o valor limite de 100). No final, faz o boolean "IsResting" voltar a ser falso, caso o jogador já tenha recuperado totalmente sua estamina.
+```csharp
+    // Método para resetar posição do jogador ao morrer
+    public void DeathReset()
+    {
+        characterController.enabled = false; // Desativa CharacterController para reposicionar
+        transform.position = spawn.position;  // Move para ponto de spawn
+        characterController.enabled = true;   // Reativa CharacterController
+    }
+}
+```
+ - Método para resetar a posição do jogador para uma posição específica (utiliza o transform de um objeto vazio para determinar onde o jogador irá ser gerado).
+
