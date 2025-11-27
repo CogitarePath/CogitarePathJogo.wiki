@@ -1,77 +1,108 @@
-InventoryItem
+# InventoryItem
 ScriptableObject (classe usada para armazenar dados que pode ser instanciada como um asset)
 Cada instância da classe representa um item que é adicionado ao inventário do jogador
 
 ```csharp
+[CreateAssetMenu(fileName = "InventoryItem", menuName = "Scriptable Objects/InventoryItem")]
 public class InventoryItem : ScriptableObject
 {
     public string itemName;
     public int itemAmount;
     public bool canStack;
-    public Sprite itemIcon;
-    public int id;
+    public Sprite itemIcon; //ícone da interface
+    public int id; //usado para identificar no item na lista 
 }
 ```
-itemName: nome do item para identificação no jogo
-itemAmount: quantidade do item que o jogador tem
-canStack: define se o jogador pode ter mais de um item no mesmo espaço do inventário
-itemIcon: ícone do item na interface do inventário
-id: identificador do item
+
+- itemName: nome do item para identificação no jogo.
+- itemAmount: quantidade do item que o jogador tem.
+- canStack: define se o jogador pode ter mais de um item no mesmo espaço do inventário.
+- itemIcon: ícone do item na interface do inventário.
+- id: identificador do item na lista no objeto [DefaultData](https://github.com/CogitarePath/CogitarePathJogo/wiki/Sistema-de-salvamento#defaultdata), para carregamento do inventário.
 
 
-IPlayerInteraction
-Interface (não é instanciada) com um método que retorna uma mensagem para quando o jogador olha para um objeto com interação, quando ele tenta interagir e, caso a interação tenha sucesso (determinado no parâmetro ‘completedInteraction’), retorna uma mensagem confirmando a interação.
 
+# IPlayerInteraction
+É uma interface, não sendo instanciada. Uma classe pode herdar de várias interfaces e apenas uma outra classe, assim, as classes podem usar esse métodos e ainda herdar de qualquer outra classe
 
 ```csharp
+public interface IPlayerInteraction
+{
     bool Interaction(); // método genérico para todas as interações
 
-     // mensagem quando o jogador aperta R
-    string InteractionMessage(bool completedInteraction); 
+    string InteractionMessage(bool completedInteraction); // mensagem quando o jogador aperta E
 
     public string LookMessage(); //mensagem na tela quando o jogador olha
+}
 ```
-Uma classe pode herdar de várias interfaces e uma outra classe, assim, as classes podem usar esse métodos e ainda herdar de qualquer outra classe.
+Todos os objeto de cena que realizam uma ação com interação do jogador herdam dessa classe. O método LookMessage é chamado quando o jogador se aproxima do objeto, retornando uma mensagem que indica como o jogador pode interagir com o objeto. O método Interaction contém código executando essa interação e seu retorno (true/false) indica se o jogador possui o que é necessário para realizá-la. Então, InteractionMessage recebe esse retorno, mostrando uma mensagem relacionada ao resultado da tentativa de interação.
 
 
-
-InventoryControl
-Contém a lista de itens que compõem o inventário e os objetos na interface que mostram ele. Deve ser instanciado no objeto vazio “GameManger”
+# InventoryControl
+Contém a lista de itens que compõem o inventário e os objetos na interface que mostram ele. Deve ser instanciado no objeto vazio “Controller”
 
 ```csharp
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class InventoryControl : MonoBehaviour
+{
     public static InventoryItem[] items = new InventoryItem[5]; //array do inventário
 
     public static InventoryItem emptyItem; //item de espaço vazio
 
-    [SerializeField] private DefaultData itemsLookup; //scriptableObject com os dados padrão 
+    [SerializeField] private DefaultData itemsLookup; //scriptableObject com os dados padrão p/ pegar os itens
 
-    [SerializeField] private TextMeshProUGUI[] itemAmounts;
+    [SerializeField] private GameObject[] itemAmounts;
     [SerializeField] private GameObject[] itemImages;
+
+    [SerializeField] private Sprite[] amountSprites;
+
 ```
 
-itemsLookUp: colocar no inspector
-itemAmounts: textos na interface que ficam nos espaços de cada item. Colocar no inspector
-itemImages: imagens de cada item do inventário nos espaços. Colocar no inspector
+- itemsLookUp: O objeto DefaultData para obter o item vazio.
+- itemAmounts: textos na interface que ficam nos espaços de cada item. 
+- itemImages: imagens de cada item do inventário nos espaços.
+- amountSprites: os sprites 2D dos números desenhados para as quantidades no inventário. Cada índice da lista deve contar a imagem com o número correspondente ao valor do índice mais 1 (já que os índices iniciam no 0, mas quando se tem 0 de um item, a quantidade não é mostrada).
 
 
-GetItem
-Chamado por todos os objetos que entregam um item ao jogador. Recebe esse item e seu retorno 
+## Start
+
+```csharp
+    void Start()
+    {
+        emptyItem = itemsLookup.defaultItems[0];
+        UpdateInventoryUI();
+    }
+```
+Pega o objeto correspondente ao item nulo no objeto 'DefaultData'.
+Assim que o jogador entra na cena, atualiza a interface.
+
+## GetItem
+Chamado por todos os objetos que entregam um item ao jogador. Recebe este item
 
 ```csharp
     public bool GetItem(InventoryItem givenItem)
     {
+        Debug.Log(items[0].itemName);
         for (int i = 0; i < Inventory.items.Length; i++)
         {
-
+            //procura por um item com o mesmo nome do item recebido
             if (Inventory.items[i].itemName == givenItem.itemName && givenItem.canStack)
             {
+                //se esse item puder ser juntado, apenas aumenta a quantidade possuída
                 Inventory.items[i].itemAmount += givenItem.itemAmount;
                 UpdateInventoryUI();
                 return true;
             }
         }
+
+        // se o jogador não possuir o item ou ele não puder ser juntado
+        // procura por um espaço vazio
         for (int i = 0; i < Inventory.items.Length; i++)
         {
+            // pega o espaço vazio pelo nome
             if (Inventory.items[i].itemName == emptyItem.itemName)
             {
                 Inventory.items[i] = givenItem;
@@ -79,13 +110,15 @@ Chamado por todos os objetos que entregam um item ao jogador. Recebe esse item e
                 return true;
             }
         }
+
+        // se ambas operações acima falharem, não adiciona o item
         return false;
     }
 ```
 Primeiro, busca cada item do inventário para verificar se o jogador já tem ele, se sim, apenas aumenta sua quantidade, senão faz o mesmo procurando um espaço vazio, colocando o item novo nele. Em ambos, atualiza a interface para mostrar a mudança e retorna ‘true’, confirmando que o item foi adicionado.
 Se não houver nenhum espaço pro item novo, retorna que a adição dele falhou.
 
-UseItem
+## UseItem
 Chamado por todos os objetos que precisam de um item do jogador para realizar uma função. Recebe esse item e a quantidade necessária para a ação
 
 ```csharp
@@ -105,6 +138,7 @@ Chamado por todos os objetos que precisam de um item do jogador para realizar um
                 return true;
             }
         }
+        // se o jogador não possui o item:
         return false;
     }
 ```
@@ -118,76 +152,39 @@ Chamado sempre que há alguma alteração no inventário, para que ela apareça 
     private void UpdateInventoryUI()
     {
         for (int i = 0; i < items.Length; i++) {
+            Debug.Log(items[i].itemAmount);
             if (items[i].itemAmount != 0)
             {
-                itemAmounts[i].text = items[i].itemAmount.ToString();
+                itemAmounts[i].GetComponent<Image>().sprite = amountSprites[items[i].itemAmount -1];
             }
             else
             {
                 // se a quantidade for 0 (item vazio), remove o número
-                itemAmounts[i].text = "";
+                itemAmounts[i].GetComponent<Image>().sprite = emptyItem.itemIcon;
             }
                 itemImages[i].GetComponent<Image>().sprite = items[i].itemIcon;
         }
     }
 ```
 Passa por cada item, atualizando sua quantidade e imagem. O item vazio possui uma imagem completamente transparente, que não mostra nada.
-Inventory
-Controla as interações do jogador com os objetos do mundo. Deve ficar em um objeto vazio chamado “GameManager”, para que o jogador possa ser editado sem afetá-lo.
+
+
+# Inventory
+Controla as interações do jogador com os objetos do mundo. Deve ficar no objeto do jogador para detectar colisões com ele. Herda do InventoryControl para acessar seus métodos.
 
 ``csharp
-    private LayerMask interactionLayer;
-    public TextMeshProUGUI interactionMessage;
-    public Transform mainCam; //câmera do jogador
+public class Inventory : InventoryControl
+{
+    public TextMeshProUGUI interactionMessage; //mensagem que aparece quando o jogador olha/interage
 
-    private bool hasInteractionMessage = false;
-```
-interactionLayer: camada com todos os objetos que possuem uma interação quando o jogador pressionar a tecla ‘R’
-interactionMessage: texto na interface que aparece quando o jogador olha para ou interage com um objeto
-hasInteractionMessage: 
-
-
-A câmera atribuída ao jogador deve ter a tag “MainCamera” (padrão do Unity) e uma camada chamada “Interaction”  deve ser criada.
-
-```csharp
-    private void Start()
-    {
-        interactionLayer = LayerMask.GetMask("Interaction");
-        mainCam = Camera.main.transform;
-
-    }
-```
-Obtem a camada dos objetos com interação pelo nome e a câmera do jogador pela câmera com a tag “MainCamera”
-
-Interact e DisplayMessage
-Mostram uma mensagem na tela quando o jogador olha para um objeto com interação e, em alguns casos, após ele realizar a ação, também chamando o método de ação do objeto quando o jogador aperta E
-
-```csharp
-    private void Interact()
-    {
-        if (Physics.Raycast(mainCam.position, mainCam.forward, out RaycastHit interactRay, 20f, interactionLayer, QueryTriggerInteraction.Collide)
-        && interactRay.collider.gameObject.TryGetComponent<IPlayerInteraction>(out IPlayerInteraction itemScript))
-        {
-            if (Input.GetKeyDown(KeyCode.E))
-            {
-                StartCoroutine(DisplayMessage(itemScript, itemScript.Interaction()));
-                
-                return;
-            }
-            if (!hasInteractionMessage)
-            {
-                interactionMessage.text = itemScript.LookMessage();
-            }               
-        }
-        else if (!hasInteractionMessage)
-        {
-            interactionMessage.text = "";
-        }
-    }
+    private bool hasInteractionMessage = false; 
 
 ```
-Usa um raycast que busca um objeto na camada de interações que contenha um script herdando da interface ‘IPlayerInteraction’, mostrando uma mensagem que indica como o jogador pode acioná-lo. 
-Caso esteja mostrando uma mensagem de interação, que fica na tela mesmo quando o jogador não olha o objeto, ‘hasInteractionMessage’ é verdadeiro, impedindo que a mensagem seja apagada ou substituída pela outra mensagem
+
+- interactionMessage: texto na interface que aparece quando o jogador olha para ou interage com um objeto.
+- hasInteractionMessage: verifica se há alguma mensagem de interação temporária na tela.
+
+## Métodos de colisã
 
 
 ```csharp
