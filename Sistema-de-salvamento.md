@@ -266,7 +266,7 @@ Quando um jogo novo é começado, troca os dados salvos pelos valores padrão, e
 ```
 Cria 5 objetos de itens salvos no arquivo, todos com os dados de um espaço vazio, ou seja, sem item.
 
-DefaultData
+# DefaultData
 ScriptableObject com informações inicias de items, posição do jogador e cenas
 
 ```csharp
