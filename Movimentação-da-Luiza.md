@@ -129,10 +129,11 @@ if (animator == null)
            UIcleanerScript.ControlAnimations(animator, true, "WalkWithFlash");
        }
 ```
- -
+ - Esse outro trecho do PlayerMove serve para a aplicação de animações com base em algumas verificações: Primeiro, ele seta as animações como falso para que não haja nenhum problema de duas animações rodarem simutanêamente. Após isso, faz duas verificações: verifica se a lanterna está desligada, para assim, tocar a animação de andar normal e seta a variável booleana "CantUse" como verdadeira (essa fará com que o jogador não possa ligar a lanterna enquanto estiver andando), senão, toca a animação de andar com a lanterna e seta o "CantUse" como falso. 
+ O método ControlAnimations vem também do UICleaner, permitindo a ativação ou desativação de diferentes animações de uma vez. 
 
 ```csharp
-            moveSpeed = 2 + MoveSpeedVar;
+          moveSpeed = 2 + MoveSpeedVar;
 
         StopCoroutine(WaitTimeRoutine);
         SwitchtoFreeLock = false;
