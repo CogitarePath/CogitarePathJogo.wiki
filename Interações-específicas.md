@@ -517,4 +517,37 @@ Habilita o colisões do painel para que o jogador interaga com ele.
     [SerializeField] ActivateLights 
 activateLights;
 ```
+
+# ParkEntranceItem
+Abre o portão do parque quando o jogador usa uma chave.
+
+## Atributos
+
+```csharp
+public class ParkEntranceItem : ItemUse, IPlayerInteraction
+{
+    [SerializeField] private HingeJoint door1joint;
+    [SerializeField] private HingeJoint door2joint;
+    [SerializeField] private Rigidbody door1body;
+    [SerializeField] private Rigidbody door2body;
+    [SerializeField] private GameObject entryBlock;
+```
+EntryBlock: colisor que impede o jogador de passar pelo portão.
+
+## LoadUsed
+
+```csharp
+    public override void LoadUsed()
+    {
+        base.LoadUsed();
+        door1body.freezeRotation = false;
+        door2body.freezeRotation = false;
+        door1joint.useMotor = true;
+        door2joint.useMotor = true;
+        Destroy(entryBlock);
+    }
+```
+Permite a rotação dos portões, liga os motores que os abrem e remove o bloqueio da entrada.
+
+
  
