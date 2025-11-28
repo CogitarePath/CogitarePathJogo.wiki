@@ -313,3 +313,10 @@ Adiciona um número à senha, atualizando o índice do próximo valor.
 ```
 Troca os canvas, retornando para o canvas principal, atualiza o atributo no script de interação e o habilita denovo para que o painel possa ser aberto novamente 
 
+### PasswordButton
+Quando um botão numérico é clicado, adiciona ele à senha
+
+```csharp
+
+```
+
