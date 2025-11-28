@@ -1,4 +1,4 @@
-StartGame
+# StartGame
 Script com os métodos de inicialização do jogo. Deve ser instanciado na cena do menu principal no objeto ‘Buttons, que contém os botões deste menu.
 
 ```csharp
