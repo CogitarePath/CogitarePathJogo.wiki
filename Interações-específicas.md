@@ -314,9 +314,22 @@ Adiciona um número à senha, atualizando o índice do próximo valor.
 Troca os canvas, retornando para o canvas principal, atualiza o atributo no script de interação e o habilita denovo para que o painel possa ser aberto novamente 
 
 ### PasswordButton
-Quando um botão numérico é clicado, adiciona ele à senha
+Quando um botão numérico é clicado, adiciona o número dele à senha
 
 ```csharp
+public class PasswordButton : DoorPassword
+{
+    TextMeshProUGUI keyNumber;
+   
+    void Start()
+    {
+        keyNumber = gameObject.GetComponentInChildren<TextMeshProUGUI>();
+    }
 
+    public void Click()
+    {
+        ClickNumber(keyNumber.text);
+    }
+}
 ```
 
