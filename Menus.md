@@ -17,13 +17,17 @@ Script com os métodos de inicialização do jogo. Deve ser instanciado na cena 
 Permite com que o cursor seja movido dentro da tela e fique visível.
 
 ```csharp
-    public void NewGame()
+        public void NewGame()
     {
-        SaveControl.savedSceneName = ("Residencial");
-        SaveControl.playerPosition = (startPosition);
-        SceneManager.LoadScene("Residencial");
-    }
+        //substitui os dados salvos pelo padrão
 
+        //salva o arquivo com o padrão
+        saveScript.RewriteSave();
+
+        saveScript.SaveGameData();
+
+        SceneManager.LoadScene(SaveControl.savedSceneName);
+    }
 ```
 Invocado ao pressionar o botão de jogo novo. Reinicia os atributos para seu valor padrão e carrega a cena inicial
 
@@ -40,7 +44,6 @@ Inicia o jogador para a cena onde ele salvou pela última vez
 ```csharp
     public void QuitGame()
     {
-        PlayerPrefs.Save();
         Application.Quit();
     }
 
