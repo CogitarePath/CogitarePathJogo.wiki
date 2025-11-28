@@ -518,6 +518,21 @@ Habilita o colisões do painel para que o jogador interaga com ele.
 activateLights;
 ```
 
+# FuseActivation
+Junto com o gerador, desbloqueia a entrada do laboratório quando o jogador carregar o gerador e utilizar dois fusíveis
+
+## Atributos
+
+```csharp
+public class FuseActivation : ItemUse, IPlayerInteraction
+{
+    [SerializeField] private PlayerMove player;
+    [SerializeField] private Gerador GeneratorCheck;
+
+    [SerializeField] private ActivateLights activateLights;
+
+```
+
 # ParkEntranceItem
 Abre o portão do parque quando o jogador usa uma chave.
 
@@ -548,6 +563,5 @@ EntryBlock: colisor que impede o jogador de passar pelo portão.
     }
 ```
 Permite a rotação dos portões, liga os motores que os abrem e remove o bloqueio da entrada.
-
 
  
