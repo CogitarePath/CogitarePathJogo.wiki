@@ -199,7 +199,7 @@ Chamado logo quando o painel é instanciado na interface
         }
     }
 ```
-Quando o jogador apertar E, se o tempo para fechar o elemento da interface passou, chama o método [CloseDisplay]()
+Quando o jogador apertar E, se o tempo para fechar o elemento da interface passou e fecha o painel na interface
 
 ### ConfirmPassword
 
@@ -222,8 +222,32 @@ Quando o jogador apertar E, se o tempo para fechar o elemento da interface passo
         StartCoroutine(CorrectPassword());
 
     }
+
+
+    IEnumerator ErrorMessage()
+    {
+        displayPassword[0].text = "E ";
+        displayPassword[1].text = "R ";
+        displayPassword[2].text = "R ";
+        displayPassword[3].text = "O";
+        yield return new WaitForSeconds(2f);
+        displayPassword[0].text = "_";
+        displayPassword[1].text = string.Empty;
+        displayPassword[2].text = string.Empty;
+        displayPassword[3].text = string.Empty;
+    }
+
+    IEnumerator CorrectPassword()
+    {
+        yield return new WaitForSeconds(2f);
+        CloseDisplay();
+        creatorScript.UnlockDoors();
+        Destroy(creatorScript);
+    }
 ```
-Quando o jogador pressionar o botão verde do painel, checa se cada dígito inserido corresponde ao dígito da senha correta. Se a senha está errada, mostra uma mensagem no painel, se for correta, abre as portas e marca o objeto como utilizado.
+Quando o jogador pressionar o botão verde do painel, checa se cada dígito inserido corresponde ao dígito da senha correta. Se a senha está errada, mostra uma mensagem no painel por 2 segundos, se for correta, fecha o painel da interface, abre as portas e marca o objeto como utilizado.
+
+### DeletePassword
 
 ```csharp
     public void DeletePassword()
@@ -236,7 +260,12 @@ Quando o jogador pressionar o botão verde do painel, checa se cada dígito inse
         nextDigit = 0;
         displayPassword[0].text = "_";
     }
+```
+Quando o jogador aperta o botão vermelho, remove a senha que ele digitou e apaga os textos na interface.
 
+### OpenDoor
+
+```csharp
     void OpenDoor()
     {
         for (int i = 0; i < password.Length; i++)
@@ -244,6 +273,11 @@ Quando o jogador pressionar o botão verde do painel, checa se cada dígito inse
             displayPassword[i].color = Color.green;
         }       
     }
+```
+
+### ClickNumber
+
+```csharp
     public void ClickNumber(string KeyNumber)
     {
 
@@ -261,36 +295,12 @@ Quando o jogador pressionar o botão verde do painel, checa se cada dígito inse
         }
 
     }
-    IEnumerator ErrorMessage()
-    {
-        displayPassword[0].text = "E ";
-        displayPassword[1].text = "R ";
-        displayPassword[2].text = "R ";
-        displayPassword[3].text = "O";
-        yield return new WaitForSeconds(2f);
-        displayPassword[0].text = "_";
-        displayPassword[1].text = string.Empty;
-        displayPassword[2].text = string.Empty;
-        displayPassword[3].text = string.Empty;
-    }
-    IEnumerator CorrectPassword()
-    {
-        yield return new WaitForSeconds(2f);
-        CloseDisplay();
-        creatorScript.UnlockDoors();
-        Destroy(creatorScript);
-    }
+```
 
-    void CloseDisplay()
-    {
-        creatorScript.SwitchCanvas();
-        Destroy(display);
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
-        creatorScript.objectVisible = false;
-        PauseController.SetPause(false);
-        creatorScript.enabled = true;
-    }   
+
+
+
+
 }
 ```
 
