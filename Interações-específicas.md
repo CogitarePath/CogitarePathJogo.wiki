@@ -333,3 +333,23 @@ public class PasswordButton : DoorPassword
 }
 ```
 
+## ShowPages
+Mostra um bilhete na tela quando o jogador interage
+
+### Update
+
+```csharp
+    private void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.E) && CanClose)
+        {
+            SwitchCanvas();
+            Destroy(objectInstance);
+            Destroy(gameObject);
+        }
+    }
+```
+Quando a página estiver na tela e depois do tempo para fechar, volta pro canvas principal e remove o bilhete na interface e na cena.
+
+
+
