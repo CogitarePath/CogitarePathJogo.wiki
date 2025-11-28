@@ -274,6 +274,7 @@ Quando o jogador aperta o botão vermelho, remove a senha que ele digitou e apag
         }       
     }
 ```
+Deixa os números do painel na cor verde, indicando que a senha é correta.
 
 ### ClickNumber
 
@@ -296,6 +297,7 @@ Quando o jogador aperta o botão vermelho, remove a senha que ele digitou e apag
 
     }
 ```
+Adiciona um número à senha, atualizando o índice do próximo valor.
 
 ```csharp
     void CloseDisplay()
@@ -309,4 +311,5 @@ Quando o jogador aperta o botão vermelho, remove a senha que ele digitou e apag
         creatorScript.enabled = true;
     }
 ```
+Troca os canvas, retornando para o canvas principal, atualiza o atributo no script de interação e o habilita denovo para que o painel possa ser aberto novamente 
 
