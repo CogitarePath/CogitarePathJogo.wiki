@@ -254,9 +254,9 @@ public abstract class Interactable : MonoBehaviour
 
 }
 ```
-actionMessage: mensagem que aparece quando o jogador aperta ‘E’ e o objeto realiza sua ação
-lookMessage: mensagem que aparece enquanto o jogador olha para o objeto sem interagir, indicando como ele deve usar o objeto
-failMessage: aparece caso a interação falhe (o jogador não possui o item necessário, por exemplo)
+- actionMessage: mensagem que aparece quando o jogador aperta ‘E’ e o objeto realiza sua ação
+- lookMessage: mensagem que aparece enquanto o jogador olha para o objeto sem interagir, indicando como ele deve usar o objeto
+- failMessage: aparece caso a interação falhe (o jogador não possui o item necessário, por exemplo)
 
 # InteractableSave
 Classe que herda os atributos de Interactable e possui atributos e método para os objeto que precisam ter seu estado salvo.
@@ -276,59 +276,10 @@ public abstract class InteractableSave : Interactable
 }
 ```
 
-destroyObj: se verdadeira, o objeto é destruído quando o jogador interage
-wasUsed: usada para salvar se o objeto já realizou sua função
-InteractableId: id do objeto no arquivo de salvamento, correspondente aos dados salvo dele.
-LoadUsed(): método abstrato (pode ser sobrescrito e reutilizado por outras classes) que carrega o objeto como se já tivesse sido interagido após a troca de cena. É diferente para cada objeto.
+- destroyObj: se verdadeira, o objeto é destruído quando o jogador interage
+- wasUsed: usada para salvar se o objeto já realizou sua função
+- InteractableId: id do objeto no arquivo de salvamento, correspondente aos dados salvo dele.
+- LoadUsed(): método abstrato (pode ser sobrescrito e reutilizado por outras classes) que carrega o objeto como se já tivesse sido interagido após a troca de cena. É diferente para cada objeto.
 
 
-InterfaceInteraction
-Classe que herda de ‘Interactable’ e serve a mesma função, com método e atributos para serem utilizados em todos as interações que involvem um elemento visual na interface
 
-```csharp
-    [SerializeField] protected GameObject objectInstance;
-    [SerializeField] protected GameObject UIElementPrefab;
-    [SerializeField] protected GameObject MainCanvas;
-    [SerializeField] protected GameObject InteractionCanvas;
-
-```
-UIElementPrefab: um prefab do objeto que aparecerá na interface do jogador após a interação
-objectInstace: a instância do prefab que está na tela
-MainCanvas e InteractionCanvas: cada cena possui dois canvas, um com elemento permanentes, como a interface do inventário e as barras de vida e sanidade, enquanto o outro fica normalmente desabilitado e conterá os prefabs instanciados nessas interações.
-
-```csharp
-    static protected bool canvasSwitched;
-    public bool CanClose = false;
-```  
-
-cavasSwitched controla se o canvas ativo é o principal (valor falso) ou o de interação (valor verdadeiro
-canClose verifica se o objeto na interface pode ser “fechado” (ou removido da tela)
-
-```csharp
-    public void SwitchCanvas()
-    {
-        canvasSwitched = !canvasSwitched;
-        if (canvasSwitched)
-        {
-            MainCanvas.SetActive(false);
-            InteractionCanvas.SetActive(true);
-        }
-        else
-        {
-            MainCanvas.SetActive(true);
-            InteractionCanvas.SetActive(false);
-        }
-    }
-
-
-    public IEnumerator Delay(float delayTime)
-    {
-        CanClose = false;
-        yield return new WaitForSeconds(delayTime);
-        CanClose = true;
-    }
-
-```
-
-Ambos são chamados pelos objetos quando o jogador interage com eles. SwitchCanvas desativa o canvas que estava ativo, trocando entre o principal e o das interações.
-Delay impede que o jogador feche o elemento da interface antes de certo tempo, antes de ver o objeto.
