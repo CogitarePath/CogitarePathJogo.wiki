@@ -279,7 +279,7 @@ public abstract class InteractableSave : Interactable
 - destroyObj: se verdadeira, o objeto é destruído quando o jogador interage
 - wasUsed: usada para salvar se o objeto já realizou sua função
 - InteractableId: id do objeto no arquivo de salvamento, correspondente aos dados salvo dele.
-- LoadUsed(): método abstrato (pode ser sobrescrito e reutilizado por outras classes) que carrega o objeto como se já tivesse sido interagido após a troca de cena. É diferente para cada objeto.
+- LoadUsed(): método abstrato (pode ser sobrescrito e reutilizado por outras classes) que carrega o objeto como se já tivesse sido interagido após a troca de cena. Nos objetos onde o jogador pega um item, remove o objeto da cena. 
 
 
 
