@@ -4,7 +4,7 @@ Script com os métodos de inicialização do jogo. Deve ser instanciado na cena 
 ```csharp
     [SerializeField] SaveControl saveScript;
 ```
-saveScript: referência ao script de salvamento que deve estar no objeto ‘SaveController’. Atribuir no inspector
+- saveScript: referência ao script de salvamento que deve estar no objeto ‘SaveController’. Atribuir no inspector
 
 ```csharp
     void Start()
