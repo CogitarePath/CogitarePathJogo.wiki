@@ -297,10 +297,16 @@ Quando o jogador aperta o botão vermelho, remove a senha que ele digitou e apag
     }
 ```
 
-
-
-
-
-}
+```csharp
+    void CloseDisplay()
+    {
+        creatorScript.SwitchCanvas();
+        Destroy(display);
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+        creatorScript.objectVisible = false;
+        PauseController.SetPause(false);
+        creatorScript.enabled = true;
+    }
 ```
 
