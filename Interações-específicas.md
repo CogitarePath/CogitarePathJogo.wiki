@@ -367,8 +367,16 @@ public class SceneChangeInteraction : Interactable, IPlayerInteraction
 - SceneName: nome da cena que vai ser carregada
 - newScenePosition: onde o jogador começa na próxima cena
 
-## 
+## Interaction
 
 ```csharp
-
+public bool Interaction()
+    {
+        SaveControl.playerPosition = newScenePosition;
+        SaveControl.savedSceneName = SceneName;
+        saveControl.SaveGameData();
+        SceneManager.LoadScene(SceneName);
+        return true;
+    }
 ```
+Atualiza os valores para salvamento e carrega a próxima cena.
