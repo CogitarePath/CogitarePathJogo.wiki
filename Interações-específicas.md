@@ -49,11 +49,14 @@ Classe que herda de ‘Interactable’ e serve a mesma função, com método e a
 Ambos são chamados pelos objetos quando o jogador interage com eles. SwitchCanvas desativa o canvas que estava ativo, trocando entre o principal e o das interações.
 Delay impede que o jogador feche o elemento da interface antes de certo tempo, antes de ver o objeto.
 
-# ShowKeypad
-Com a interação do jogador, mostra e fecha o painel onde o jogador deve digitar a senha e permite com que ele entre na delegacia, ativando a interação da porta quando ele entrar. Herda da classe InterfaceInteraction e da interface IPlayerInteraction para os métodos de interação.
+# Painel da porta da delegacia
+Scripts que controlam a interação com o painel na cena e o painel da interface onde o jogador digita uma senha.
+
+## ShowKeypad
+Com a interação do jogador, mostra e fecha o painel onde o jogador deve digitar a senha e permite com que ele entre na delegacia, ativando a interação da porta quando ele acertar a senha. Herda da classe InterfaceInteraction e da interface IPlayerInteraction para os métodos de interação.
 
 
-## Atributos
+### Atributos
 ```csharp
 public class ShowKeypad : InterfaceInteraction, IPlayerInteraction
 {
@@ -70,7 +73,7 @@ objectVisible: verifica se existe uma instância do painel visível na sala.
 doorBody/doorHinge: o rigidbody/HingeJoint da porta que será aberta.
 interactDoor: o objeto contendo o colisor com a interação para entrar na delegacia.
 
-## Método Start
+### Método Start
 
 ```csharp
     void Start()
@@ -91,7 +94,7 @@ interactDoor: o objeto contendo o colisor com a interação para entrar na deleg
 ```
 Cria o id para salvar o estado do objeto, obtém os componentes para mover a porta e congela seu RigidBody para que ela não se mova.
 
-## Método Interaction
+### Método Interaction
 
 ```csharp
 public bool Interaction()
@@ -121,7 +124,7 @@ Se o painel já estiver na tela, não faz nada.
 ```
 Se o painel não estiver na tela, chama o método para trocar o canvas ativo, ativando o canvas de objetos interativos. Cria uma instância do painel, atribuindo seu valor a 'ObjectInstance' e seu script 'DoorPassword' a 'GeneratedScript'. Atribui a si mesmo como valor de 'creatorScript' do prefab e se desabilita para que o jogador não chame o método de interação enquanto o painel já esta na tela.
 
-## Unlock Doors
+### Unlock Doors
 Permite que o jogador entre na delegacia, abrindo uma das portas visualmente.
 
 ```csharp
@@ -134,4 +137,160 @@ Permite que o jogador entre na delegacia, abrindo uma das portas visualmente.
 ```
 Permite a rotação do rigidbody da porta e ativa o motor do HingeJoint, que a move. Habilita o colisor com interação que permite o jogador entrar na delegacia.
 
+## DoorPassword
+Controla o painel da interface onde o jogador digita a senha
+
+### Atributos
+
+```csharp
+using System.Collections;
+using System.Security.Cryptography;
+using TMPro;
+using UnityEngine;
+
+public class DoorPassword : MonoBehaviour
+{
+
+    [SerializeField] private GameObject display;
+    static TextMeshProUGUI[] displayPassword;
+    protected static int nextDigit = 0;
+     private string[] password = new string[] { string.Empty, string.Empty, "", "" };
+    [SerializeField] private string[] correctPassword = new string[] { "1", "3", "4", "9" };
+
+    public ShowKeypad creatorScript;
+
+```
+- display: o objeto contendo todo o painel na interface.
+- displayPassword: caixas de texto que mostram os números digitados pelo jogador.
+- nextDigit: o índice do próximo dígito que será inserido na senha.
+- correctPassword: os valores corretos da senha a ser digitada.
+
+### Start
+Chamado logo quando o painel é instanciado na interface
+
+```csharp
+    void Start()
+    {
+        Cursor.lockState = CursorLockMode.Confined;
+        Cursor.visible = true;
+        PauseController.SetPause(true);
+        displayPassword = gameObject.GetComponentsInChildren<TextMeshProUGUI>();
+        nextDigit = 0;
+        displayPassword[0].text = "_";
+        creatorScript.objectVisible = true;
+        Debug.Log(creatorScript);
+    }
+```
+- Pausa o jogo pelo 'PauseController'
+- Pega os textos no visor do painel nos objetos filho do objeto com o script
+- Inicia a senha no primeiro dígito
+- Coloca um 'underline' no visor para indicar o primeiro dígito
+- Marca o objeto como visível para o 'ShowKeypad' que criou a instância.
+
+### Update
+
+```csharp
+    private void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.E) && creatorScript.CanClose)
+        {
+            Debug.Log(creatorScript);
+            CloseDisplay();            
+        }
+    }
+```
+Quando o jogador apertar E, se o tempo para fechar o elemento da interface passou, chama o método [CloseDisplay]()
+
+### ConfirmPassword
+
+```csharp
+    public void ConfirmPassword()
+    {
+        for (int i = 0; i < password.Length; i++)
+        {
+            if (displayPassword[i].text != correctPassword[i])
+            {
+                StartCoroutine(ErrorMessage()); 
+                nextDigit = 0;
+                password[nextDigit] = "_";
+                return;
+
+            }
+        }
+        OpenDoor();
+        creatorScript.WasUsed = true;        
+        StartCoroutine(CorrectPassword());
+
+    }
+```
+Quando o jogador pressionar o botão verde do painel, checa se cada dígito inserido corresponde ao dígito da senha correta. Se a senha está errada, mostra uma mensagem no painel, se for correta, abre as portas e marca o objeto como utilizado.
+
+```csharp
+    public void DeletePassword()
+    {
+        password = new string[] { string.Empty, string.Empty, string.Empty, string.Empty };
+        for (int i = 0; i < displayPassword.Length; i++)
+        {
+            displayPassword[i].text = string.Join("", password);
+        }
+        nextDigit = 0;
+        displayPassword[0].text = "_";
+    }
+
+    void OpenDoor()
+    {
+        for (int i = 0; i < password.Length; i++)
+        {
+            displayPassword[i].color = Color.green;
+        }       
+    }
+    public void ClickNumber(string KeyNumber)
+    {
+
+        password[nextDigit] = KeyNumber;
+        displayPassword[nextDigit].text = KeyNumber;
+        for (int i = 0; i < password.Length; i++)
+        {
+            password[i] = displayPassword[i].text;
+        }
+        if (nextDigit < 3)
+        {
+            nextDigit += 1;
+
+            displayPassword[nextDigit].text = "_";
+        }
+
+    }
+    IEnumerator ErrorMessage()
+    {
+        displayPassword[0].text = "E ";
+        displayPassword[1].text = "R ";
+        displayPassword[2].text = "R ";
+        displayPassword[3].text = "O";
+        yield return new WaitForSeconds(2f);
+        displayPassword[0].text = "_";
+        displayPassword[1].text = string.Empty;
+        displayPassword[2].text = string.Empty;
+        displayPassword[3].text = string.Empty;
+    }
+    IEnumerator CorrectPassword()
+    {
+        yield return new WaitForSeconds(2f);
+        CloseDisplay();
+        creatorScript.UnlockDoors();
+        Destroy(creatorScript);
+    }
+
+    void CloseDisplay()
+    {
+        creatorScript.SwitchCanvas();
+        Destroy(display);
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+        creatorScript.objectVisible = false;
+        PauseController.SetPause(false);
+        creatorScript.enabled = true;
+    }   
+}
+```
 
