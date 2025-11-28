@@ -380,3 +380,10 @@ public bool Interaction()
     }
 ```
 Atualiza os valores para salvamento e carrega a próxima cena.
+
+# Geradores na cena residencial e do parque
+
+## Generator (classe mãe)
+
+```csharp
+
