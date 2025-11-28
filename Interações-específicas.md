@@ -412,7 +412,12 @@ public class Generators : ItemUse
 - ValueText: texto que aparece na frente do gerador, mostrando sua carga
 - MaxGas: valor de gasolina necessário para ativar
 - ActualGas: valor de gasolina sendo inserido
-- p1
+- gasSlider: barra na frente do gerador mostrando sua carga
+- lockPlayerPosition: posição na qual o jogador fica travado enquanto usa o gerador
+
+### StartGenerator
+Chamado no método Start dos gerador, atribui alguns valores iniciais
+```csharp
 
     protected void StartGenerator()
     {
@@ -430,7 +435,11 @@ public class Generators : ItemUse
 
         ValueText.text = "" + ActualGas;
     }
+```
+### GeneratorCollision
+Chamado quando o jogador interage com o gerador
 
+```csharp
 
     protected void GeneratorCollision()
     {
@@ -444,7 +453,12 @@ public class Generators : ItemUse
 
     }
 
+```
+Inicia a animação para usar o gerador e congela o jogador
 
+### Charge
+
+```csharp
     protected void Charge(float amount)
     {
         ValueText.text = "" + ActualGas;
@@ -465,6 +479,10 @@ public class Generators : ItemUse
             PlayerMoveScript.freeze = false;
         }
     }
+
+``` 
+Adiciona uma quantidade ao valor de carga do gerador e coloca ele na posição para usá-lo, rotacionando ele para que esteja virado para o gerador.
+Quando a carga estiver completa, termina a animação de uso do gerador e permite o movimento do jogador.
 
     public override void LoadUsed()
     {
