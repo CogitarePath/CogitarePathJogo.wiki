@@ -493,3 +493,28 @@ Quando a carga estiver completa, termina a animação de uso do gerador e permit
 }
 ```
 
+## Residential/ParkGenerator
+Ambos herdam de Generator e são instâncias nos objetos dos geradores. A única diferença entre elas é a ação realizada ao carregar
+
+<h4>ResidentialGenerator</h4>
+
+```csharp
+    [SerializeField] private BoxCollider KeypadCollider;
+
+
+public override void LoadUsed()
+    {
+        base.LoadUsed();
+        KeypadCollider.enabled  = true;
+    }
+```
+Habilita o colisões do painel para que o jogador interaga com ele.
+
+<h4>ParkGenerator</h4>
+
+```csharp
+    //Script para ligar os holofotes na frente do laboratório
+    [SerializeField] ActivateLights 
+activateLights;
+```
+ 
