@@ -408,7 +408,11 @@ public class Generators : ItemUse
 
     [SerializeField] protected Transform lockPlayerPosition;
 
-
+```
+- ValueText: texto que aparece na frente do gerador, mostrando sua carga
+- MaxGas: valor de gasolina necessário para ativar
+- ActualGas: valor de gasolina sendo inserido
+- p1
 
     protected void StartGenerator()
     {
