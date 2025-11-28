@@ -484,14 +484,6 @@ Inicia a animação para usar o gerador e congela o jogador
 Adiciona uma quantidade ao valor de carga do gerador e coloca ele na posição para usá-lo, rotacionando ele para que esteja virado para o gerador.
 Quando a carga estiver completa, termina a animação de uso do gerador e permite o movimento do jogador.
 
-    public override void LoadUsed()
-    {
-        Destroy(this);
-        ValueText.text = "100";
-    }
-
-}
-```
 
 ## Residential/ParkGenerator
 Ambos herdam de Generator e são instâncias nos objetos dos geradores. A única diferença entre elas é a ação realizada ao carregar
@@ -532,6 +524,20 @@ public class FuseActivation : ItemUse, IPlayerInteraction
     [SerializeField] private ActivateLights activateLights;
 
 ```
+
+## Interaction
+
+```csharp
+    new public bool Interaction()
+    {
+
+            if (ActivateLights.generatorActive)
+            {
+                activateLights.StartCutscene();
+            }
+     }
+```
+Quando o jogador usar os itens, verifica se o gerador foi ativado e aciona a cutscene.
 
 # ParkEntranceItem
 Abre o portão do parque quando o jogador usa uma chave.
