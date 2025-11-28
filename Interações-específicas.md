@@ -351,5 +351,24 @@ Mostra um bilhete na tela quando o jogador interage
 ```
 Quando a página estiver na tela e depois do tempo para fechar, volta pro canvas principal e remove o bilhete na interface e na cena.
 
+# SceneChangeInteraction
+Manda o jogador para a próxima cena com a interação
 
+## Atributos
 
+```csharp
+public class SceneChangeInteraction : Interactable, IPlayerInteraction
+{
+ 
+    [SerializeField] string SceneName;
+    [SerializeField] Vector3 newScenePosition;
+
+```
+- SceneName: nome da cena que vai ser carregada
+- newScenePosition: onde o jogador começa na próxima cena
+
+## 
+
+```csharp
+
+```
