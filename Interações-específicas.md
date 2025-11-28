@@ -539,6 +539,85 @@ public class FuseActivation : ItemUse, IPlayerInteraction
 ```
 Quando o jogador usar os itens, verifica se o gerador foi ativado e aciona a cutscene.
 
+# ActivateLights
+Script que abre o caminho para o laboratório com uma cutscene
+
+## Atributos
+
+```csharp
+public class ActivateLights : MonoBehaviour
+{
+
+    [SerializeField] private Light[] spotlights = new Light[2];
+    [SerializeField] private GameObject[] lightCameras = new GameObject[2];
+
+    [SerializeField] private GameObject[] deactivateObjects;
+    public static bool generatorActive;
+    public static bool fuseActive;
+
+    [SerializeField] private GameObject[] removeObstacles;
+
+    private int currentCamera = 0;
+
+    [SerializeField] private SoundManager soundManager;
+    [SerializeField] private AudioClip activateSound;
+```
+- spotlights: a luz dos holofotes ativados na cutscene
+- lightCamera: as câmeras usadas na cutscene
+- deactivateObjects: objetos que precisam ser desativados durante a cutscene
+- removeObstacles: objetos de lodo que bloqueiam a entrada do laboratório 
+- currentCamera: índice da câmera ativa na cutscene
+-activateSound: som do holofote ligando
+
+## StartCutscene
+
+```csharp
+    public void StartCutscene()
+    {
+        for(int i = 0; i < deactivateObjects.Length; i++)
+        {
+            deactivateObjects[i].SetActive(false);
+        }
+        PauseController.SetPause(true);
+
+
+        lightCameras[currentCamera].SetActive(true);
+        StartCoroutine(CameraChangeDelay());
+    }
+```
+Desativa a câmera 
+
+    IEnumerator CameraChangeDelay()
+    {
+        StartCoroutine(LightActivation());
+
+        yield return new WaitForSeconds(3f);
+        lightCameras[currentCamera].SetActive(false);
+        currentCamera += 1;
+        lightCameras[currentCamera].SetActive(true);
+        StartCoroutine(LightActivation());
+        yield return new WaitForSeconds(3f);
+        PauseController.SetPause(false);
+        for (int i = 0; i < deactivateObjects.Length; i++)
+        {
+            deactivateObjects[i].SetActive(true);
+        }
+        for(int i = 0;i < removeObstacles.Length; i++)
+        {
+            removeObstacles[i].SetActive(false);
+        }
+    }
+
+    IEnumerator LightActivation()
+    {
+        yield return new WaitForSeconds(1f);
+        spotlights[currentCamera].enabled = true;
+        soundManager.PlayAudio(soundManager.SoundEffectSource, activateSound, false, 1f);
+    }
+
+}
+```
+
 # ParkEntranceItem
 Abre o portão do parque quando o jogador usa uma chave.
 
