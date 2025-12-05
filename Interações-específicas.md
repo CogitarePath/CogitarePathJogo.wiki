@@ -359,9 +359,10 @@ Manda o jogador para a próxima cena com a interação
 ```csharp
 public class SceneChangeInteraction : Interactable, IPlayerInteraction
 {
- 
     [SerializeField] string SceneName;
     [SerializeField] Vector3 newScenePosition;
+
+    [SerializeField] SaveControl saveControl;
 
 ```
 - SceneName: nome da cena que vai ser carregada
@@ -370,16 +371,17 @@ public class SceneChangeInteraction : Interactable, IPlayerInteraction
 ## Interaction
 
 ```csharp
-public bool Interaction()
+    public bool Interaction()
     {
-        SaveControl.playerPosition = newScenePosition;
-        SaveControl.savedSceneName = SceneName;
+        ScenePositionControl.sceneStartPosition = newScenePosition;
+
         saveControl.SaveGameData();
         SceneManager.LoadScene(SceneName);
+
         return true;
     }
 ```
-Atualiza os valores para salvamento e carrega a próxima cena.
+Atualiza os valores para salvamento e posição na próxima cena e carrega ela.
 
 # Geradores na cena residencial e do parque
 
