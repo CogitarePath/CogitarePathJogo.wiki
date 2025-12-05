@@ -273,6 +273,12 @@ public abstract class InteractableSave : Interactable
     public string InteractableId;
 
     public abstract void LoadUsed();
+
+    public string CreateObjectId(GameObject obj)
+    {
+        //cria um id único para cada objeto com sua posição
+        return $"{obj.name}_{obj.transform.position.x}_{obj.transform.position.z}";
+    }
 }
 ```
 
@@ -280,6 +286,7 @@ public abstract class InteractableSave : Interactable
 - wasUsed: usada para salvar se o objeto já realizou sua função
 - InteractableId: id do objeto no arquivo de salvamento, correspondente aos dados salvo dele.
 - LoadUsed(): método abstrato (pode ser sobrescrito e reutilizado por outras classes) que carrega o objeto como se já tivesse sido interagido após a troca de cena. Nos objetos onde o jogador pega um item, remove o objeto da cena. 
+- CreateObjectId: cria um id único baseado na nome e posição de cada objeto para identificação no carregamento de dados.
 
 
 
