@@ -508,7 +508,18 @@ Habilita o colisões do painel para que o jogador interaga com ele.
     //Script para ligar os holofotes na frente do laboratório
     [SerializeField] ActivateLights 
 activateLights;
+
+    public override void LoadUsed()
+    {
+        base.LoadUsed();
+        ActivateLights.generatorActive = true;
+        if (ActivateLights.fuseActive)
+        {
+            activateLights.ActivateLoaded();
+        }
+    }
 ```
+Se os fusíveis e o próprio gerador estiverem ativos, liga os holofotes sem cutscene.
 
 # FuseActivation
 Junto com o gerador, desbloqueia a entrada do laboratório quando o jogador carregar o gerador e utilizar dois fusíveis
