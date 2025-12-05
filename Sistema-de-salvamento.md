@@ -7,8 +7,11 @@ public class SaveData
     public Vector3 savedPosition; //posição do jogador quando ele salvou
     public string savedScene; //cena onde o jogo foi salvo
 
-     //guarda todos os objetos que já realizaram uma ação
-    public List<ObjectInteractionData> saveObjectData;
+    public List<ObjectInteractionData> residentialData; //guarda todos os objetos que já realizaram uma ação
+    public List<ObjectInteractionData> comercialData;
+    public List<ObjectInteractionData> parkData;
+    public List<ObjectInteractionData> policeData;
+
 
     public List<InventoryData> savedInventory = new();
 
@@ -19,7 +22,7 @@ public class SaveData
 As listas ‘saveObjectData e savedInventory’ contém classes que em si guardam múltiplos valores, ou seja, cada objeto da lista guarda vários atributos.
 
 ObjectInteractionData e InventoryData
-Usadas para conter dados salvos do inventário e dos objetos das cenas
+Usadas para conter dados salvos do inventário e dos objetos das cenas. Cada cena precisa da sua lista separada de objetos para que um salvamento não afete o outro e os dados certos sejam carregados no início da cena.
 
 ```csharp
 [System.Serializable]
@@ -42,38 +45,79 @@ Possuem o atributo System.Serializable, que indica que a classe pode ser seriali
 ‘ObjectInteractionData’: guarda dados usados para recarregar objetos de uma cena após serem alterados pelo jogador. Os dados são atribuídos pelo id do objeto.
 ‘InventoryData’: guarda os ids de cada item no inventário e a quantidade que o jogador tinha, para recuperá-los no carregamento pela lista de itens.
 SaveControl
-Classe que salva os dados em um arquivo json e contém alguns atributos gerais para o salvamento (a cena e a posição do jogador). É atribuído ao objeto ‘SaveController’, que deve estar presente em todas as cenas.
+Classe que salva os dados em um arquivo json e contém alguns atributos gerais para o salvamento (a cena e a posição do jogador). É atribuído ao objeto ‘Controller’, que deve estar presente em todas as cenas.
 
 ```csharp
-    // dados padrão do jogo, sem nada salvo
     [SerializeField] private DefaultData defaultData;
 
     private string saveFile; //o caminho do arquivo de salvamento
     public static Vector3 playerPosition; //posição do jogador quando ele salvou
     public static string savedSceneName; //cena onde o jogo foi salvo
 
+    [SerializeField] private string instanceScene; // cena que será carregada
+
     //todos os objetos com uma interação, cujo estado pode ser alterado e salvo
-    private static Interactable[] interactables; 
+    private static InteractableSave[] interactables;
+
+
+    private static InteractableSave[] residentialInteractables;
+    private static InteractableSave[] comercialInteractables;
+    private static InteractableSave[] parkInteractables;
+    private static InteractableSave[] policeInteractables;
 
 ```
+
+interactables armazena os dados de objetos da cena atual temporariamente.
+
 
 ```csharp
     void Start()
     {
-        //encontra o arquivo com as informações salvas 
         saveFile = Path.Combine(Application.persistentDataPath, "GameSave.json");
 
+        instanceScene = SceneManager.GetActiveScene().name;
+
         //pega todos os objetos com o script para interação
-        interactables = FindObjectsByType<Interactable>(FindObjectsSortMode.None);
+
+        interactables = FindObjectsByType<InteractableSave>(FindObjectsSortMode.None);
+
+        CheckScene(instanceScene);
 
         LoadGameData();
 
     }
 ```
-Na inicialização, encontra o arquivo com os dados salvos e os objetos com informação que pode estar salva e tenta carregá-los
+Na inicialização, encontra o arquivo com os dados salvos e a cena atual, procurando todos os objetos com interação nela para carregá-los.
+
+## CheckScene
 
 ```csharp
-    public void SaveGameData()
+    void CheckScene(string scene)
+    {
+        switch (scene)
+        {
+            case "AreaResidencial":
+                residentialInteractables = interactables;
+                break;
+            case "AreaComercial":
+                comercialInteractables = interactables;
+                break;
+            case "AreaParque":
+                parkInteractables = interactables;
+                break;
+            case "Delegacia":
+                policeInteractables = interactables;
+                break;
+        }
+    }
+```
+
+Atribui os objetos com interação obtidos no Start() ao atributo da cena correspondente.
+
+## SaveGameData
+
+```csharp
+     public void SaveGameData()
     {
 
         SaveData saveData = new()
@@ -84,17 +128,25 @@ Na inicialização, encontra o arquivo com os dados salvos e os objetos com info
             //salva a cena onde ocorreu o salvamento
             savedScene = savedSceneName,
 
-            saveObjectData = GetObjectData(),
+            residentialData = SaveObjectData(residentialInteractables),
+            comercialData = SaveObjectData(comercialInteractables),
+            parkData = SaveObjectData(parkInteractables),
+            policeData = SaveObjectData(policeInteractables),
+
 
             savedInventory = SaveInventory()
-        };
-        File.WriteAllText(saveFile, JsonUtility.ToJson(saveData, true)); 
-    }
 
+        };
+
+        //escreve os dados acima (da classe SaveData) em um arquivo json
+        // true formata o arquivo para ser mais legível
+        File.WriteAllText(saveFile, JsonUtility.ToJson(saveData, true));
+    }
 ```
 Cria uma instância nova da classe com os atributos a serem salvos (alguns criados por métodos explicados abaixo) e escreve seu conteúdo em um arquivo json (o segundo parâmetro em ‘JsonUtility.ToJson(saveData, true)’ formata o json com indentação para melhor leitura)
 
 
+## SaveObjectData
 Obtém os atributos a serem salvos de todos os objetos
 
 ```csharp
@@ -123,6 +175,7 @@ Obtém os atributos a serem salvos de todos os objetos
 ```
 Verifica se existe algum objeto para salvar na cena e, para cada objeto, cria uma instância da classe ObjectInteraction que será salva, com os atributos correspondente como um objeto dentro de uma lista
 
+## SaveInventory
 
 ```csharp
     private List<InventoryData> SaveInventory()
@@ -158,6 +211,7 @@ Verifica se existe algum objeto para salvar na cena e, para cada objeto, cria um
 
 Salva o id e quantidade cada item no inventário em uma instância da classe inventoryData, dentro de uma lista pra o json. Os outros dados do item não são salvos, pois serão acessados pelo id na lista com todos os items no objeto “DefaultData”.
 
+## LoadGameData
 
 ```csharp
     public void LoadGameData()
@@ -169,9 +223,12 @@ Salva o id e quantidade cada item no inventário em uma instância da classe inv
             playerPosition = saveData.savedPosition;
             savedSceneName = saveData.savedScene;
 
-            LoadObjectStates(saveData.saveObjectData);
 
             LoadInventory(saveData.savedInventory);
+
+            LoadObjectStates(LoadSceneState(instanceScene, saveData));
+
+
         }
         else
         {
@@ -179,7 +236,29 @@ Salva o id e quantidade cada item no inventário em uma instância da classe inv
         }
     }
 ```
-Recebe as informações salvas e atualiza os atributos correspondentes na cena
+Recebe as informações salvas e atualiza os atributos correspondentes na cena atual.
+
+## LoadSceneStates
+
+```csharp
+    private List<ObjectInteractionData> LoadSceneState(string scene, SaveData saveData)
+    {
+        switch (scene)
+        {
+            case "AreaResidencial":
+                return saveData.residentialData;
+            case "AreaComercial":
+                return saveData.comercialData;
+            case "AreaParque":
+                return saveData.parkData;
+            case "Delegacia":
+                return saveData.policeData;
+        }
+        Debug.Log("null");
+        return null;
+    }
+```
+Como o método similar de salvamento, obtém os dados salvos da cena atual e os retorna para serem carregados
 
 
 ```csharp
@@ -236,9 +315,10 @@ Pega cada objeto salvo e passa seus dados para o espaço correspondente no inven
             //salva a cena onde ocorreu o salvamento
             savedScene = defaultData.startSceneName,
 
-
-
-            saveObjectData = new(),
+            residentialData = new(),
+            comercialData = new(),
+            parkData = new(),
+            policeData = new(),
 
             savedInventory = EmptyInventory()
 
@@ -247,7 +327,8 @@ Pega cada objeto salvo e passa seus dados para o espaço correspondente no inven
         File.WriteAllText(saveFile, JsonUtility.ToJson(saveData, true));
     }
 ```
-Quando um jogo novo é começado, troca os dados salvos pelos valores padrão, esvazia a lista de objetos salvos e reinicia o inventário contendo apenas espaços vazios.
+
+Quando um jogo novo é começado, troca os dados salvos pelos valores padrão iniciais, esvazia a lista de objetos salvos e reinicia o inventário contendo apenas espaços vazios.
 
 ```csharp
     private List<InventoryData> EmptyInventory()
@@ -282,28 +363,15 @@ public class DefaultData : ScriptableObject
 Esses dados são usados quando um jogo novo é iniciado ou para buscar os items para carregar o inventário
 
 
-GlobalUtility
-Classe simples, no momento apenas usada para criar um id para cada objeto por um método estático, que pode ser acessado por qualquer script sem necessitar de instanciação.
 
-```csharp
-public static class GlobalUtility
-{
-    public static string CreateObjectId(GameObject obj)
-    {
-        //cria um id único para cada objeto com sua posição
-        return $"{obj.name}_{obj.transform.position.x}_{obj.transform.position.z}";
-    }
-}
-```
-O método é chamado pelo objeto que recebe o id, retornando este como uma string. O id é baseado na posição do objeto, para que não se repita entre objetos.
 
 
 GameSaver
 Fica nos objetos com função de salvar o jogo com a interação. Precisa receber o script SaveControl pelo inspector e possuir apenas um objeto filho (de preferência vazio), cuja posição é onde o jogador retornará quando carregar um jogo salvo.
 
 ```csharp
-    private static string saveLookMessage = "Aperte R para salvar o jogo";
-    private static string saveMessage = "Jogo Salvo";
+    public static string saveLookMessage = "Salvar o jogo (E)";
+    public static string saveMessage = "Jogo Salvo";
 
     [SerializeField] private SaveControl saveControl;
 
@@ -326,5 +394,20 @@ Como outros objetos com uma interação, possui uma mensagem que aparece quando 
         return true;
     }
 ```
-Pega a posição do objeto filho pelo seu transform e, quando o jogador aperta ‘R’, passa esse valor e a cena atual para o script de salvamento, salvando o jogo.
+Pega a posição do objeto filho pelo seu transform e, quando o jogador aperta ‘E’, passa esse valor e a cena atual para o script de salvamento, salvando o jogo.
 
+## ScenePositionControl
+
+```csharp
+public class ScenePositionControl : MonoBehaviour
+{
+    public static Vector3 sceneStartPosition;
+
+    private void Start()
+    {
+        GameObject.FindGameObjectWithTag("Player").transform.position = sceneStartPosition;
+    }
+
+}
+```
+Quando há uma troca de cena, o valor de 'sceneStartPosition' é alterado e quando é carregado o jogador é enviado para sua posição.
