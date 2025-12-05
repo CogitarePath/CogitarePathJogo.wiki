@@ -70,23 +70,95 @@ Fecha o jogo
 
 Sempre que o jogador abre algo no menu (incluindo as interfaces de interações), o jogo é pausado, impedindo com que ele se mova.
 
-# MenuControl
+# GameMenu
 Gerencia o menu de pausa do jogo, que é aberto ao pressionar TAB.
 
-- lista dos prefabs das páginas no jogo
 
 ```csharp
+    [SerializeField] private GameObject Menu;
 
+    bool MenuOpen;
+
+    GameObject player;
+
+    public static GameObject[] collectedPages = new GameObject[5];
+
+    GameObject shownPage;
+
+    Button[] buttons;
 ```
 
-## Update
-Quando o jogador pressiona TAB, ativa o objeto do menu na interface
+- Menu: o objeto do menu na interface
+- MenuOpen: verifica se o menu está aberto
+- collectedPages: lista dos prefabs dos bilhetes que o jogador achou
+- shownPage: a página instanciada na tela
+- buttons: os botões que mostram as páginas
 
-## Quit e sla
-Chamados por botões do menu, retomam o jogo e retornam para o menu inicial, respectivamente.
+## Awake/Update
 
-## Page
-Instancia na tela a página cujo botão foi clicado
 
+```csharp
+    private void Awake()
+    {
+        player = GameObject.FindWithTag("Player");
+        GetComponent<PauseController>().enabled = true;
+        buttons = GetComponentsInChildren<Button>();
+    }
+    // Update is called once per frame
+    void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Tab))
+        {
+            Menu.SetActive(true);
+            PauseController.SetPause(true);
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            player.SetActive(false);
+            MenuOpen = true;
+        }
+
+        if (MenuOpen && Input.GetKeyDown(KeyCode.E) && shownPage != null)
+        {
+            Destroy(shownPage);
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                buttons[i].enabled = true;
+            }
+        }
+```
+Quando o jogador pressiona TAB, ativa o objeto do menu na interface, pausando o jogo, habilitando controle do mouse e desativando o jogador para que ele não se mova com o menu aberto.
+Se uma página estiver na tela com o menu aberto, ao apertar 'E', a página é removida e os botões reativados;
+
+## BackToMain e CloseMenu
+Chamados por botões do menu, retomam o jogo (também reabilitando o jogador) e retornam para o menu inicial, respectivamente.
+
+```csharp
+    public void BackToMain()
+    {
+        SceneManager.LoadScene("MenuInicial");
+        PauseController.SetPause(false);
+    }
+
+    public void CloseMenu()
+    {
+        Menu.SetActive(false);
+        PauseController.SetPause(false );
+        player.SetActive(true);
+        MenuOpen = false;
+    }
+
+## ShowPage
+Instancia na tela a página cujo botão foi clicado, impedindo que outros botões sejam clicados
+
+```csharp
+    public void ShowPage(int page)
+    {
+        shownPage = Instantiate(collectedPages[page], Menu.transform);
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            buttons[i].enabled = false;
+        }
+    }
+```
 
 
