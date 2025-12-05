@@ -17,35 +17,47 @@ Script com os métodos de inicialização do jogo. Deve ser instanciado na cena 
 Permite com que o cursor seja movido dentro da tela e fique visível.
 
 ```csharp
-        public void NewGame()
+    public void NewGame()
     {
-        //substitui os dados salvos pelo padrão
+        Flashlight.battery = 100f;
 
-        //salva o arquivo com o padrão
         saveScript.RewriteSave();
 
         saveScript.SaveGameData();
 
         SceneManager.LoadScene(SaveControl.savedSceneName);
+        ScenePositionControl.sceneStartPosition = SaveControl.playerPosition;
+
+        SaveControl.savedSceneName = "AreaResidencial";
     }
 ```
-Invocado ao pressionar o botão de jogo novo. Reinicia os atributos para seu valor padrão e carrega a cena inicial
+Invocado ao pressionar o botão de jogo novo. Reinicia os atributos para seu valor padrão e carrega a cena inicial.
 
 ```csharp 
     public void LoadGame()
     {
-        saveScript.LoadGameData();
+        // envia para a cena e posição onde o jogador salvou o jogo
         SceneManager.LoadScene(SaveControl.savedSceneName);
+        ScenePositionControl.sceneStartPosition = SaveControl.playerPosition;
     }
 ```
 Pega os dados do arquivo de salvamento, carregando eles
 Inicia o jogador para a cena onde ele salvou pela última vez
 
 ```csharp
+    public void Options(string SceneName)
+    {
+        SceneManager.LoadSceneAsync(SceneName);
+    }
+```
+Carrega a tela de informações do jogo
+
+```csharp
     public void QuitGame()
     {
         Application.Quit();
     }
+```
 
 Fecha o jogo
 
@@ -54,21 +66,45 @@ Fecha o jogo
 # PauseController
 
 ```csharp
+public class PauseController : MonoBehaviour
+{
+    public static PlayerMove player;
+
+
     public static bool IsPaused { get; private set; } = false;
 
     public static void SetPause(bool pause)
     {
         IsPaused = pause;
-    }
-
-    private void Awake()
-    {
-        SetPause(false);
+        player.freeze = IsPaused;
+        if (pause)
+        {
+            Cursor.visible = true;
+            Cursor.lockState = CursorLockMode.None;
+        }
+        else
+        {
+            Cursor.visible = false;
+            Cursor.lockState = CursorLockMode.Locked;
+        }
     }
 
 ```
 
-Sempre que o jogador abre algo no menu (incluindo as interfaces de interações), o jogo é pausado, impedindo com que ele se mova.
+Sempre que o jogador abre algo no menu (incluindo as interfaces de interações), o jogo é pausado, impedindo com que ele se mova e bloqueando ou habilitando o mouse.
+
+## OnEnable
+
+```csharp
+    private void OnEnable()
+    {
+        gameObject.SetActive(true);
+        player = GameObject.FindWithTag("Player").GetComponent<PlayerMove>();
+        SetPause(false);
+    }
+```
+
+Encontra o script do jogador e certifica que está ativo e o jogo não pausado.
 
 # GameMenu
 Gerencia o menu de pausa do jogo, que é aberto ao pressionar TAB.
