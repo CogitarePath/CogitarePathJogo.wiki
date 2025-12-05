@@ -386,7 +386,7 @@ Atualiza os valores para salvamento e posição na próxima cena e carrega ela.
 # Geradores na cena residencial e do parque
 
 ## Generator (classe mãe)
-Herda de [ItemUse]() pois requere o item gasolina e a interface de interação
+Herda de ItemUse pois requere o item gasolina e a interface de interação
 
 ### Atributos
 
