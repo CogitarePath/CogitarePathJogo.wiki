@@ -51,7 +51,7 @@ Fecha o jogo
 
 
 
-PauseController
+# PauseController
 
 ```csharp
     public static bool IsPaused { get; private set; } = false;
@@ -69,4 +69,22 @@ PauseController
 ```
 
 Sempre que o jogador abre algo no menu (incluindo as interfaces de interações), o jogo é pausado, impedindo com que ele se mova.
+
+# MenuControl
+Gerencia o menu de pausa do jogo, que é aberto ao pressionar TAB.
+
+- lista dos prefabs das páginas no jogo
+
+```csharp
+
+```
+
+## Update
+Quando o jogador pressiona TAB, ativa o objeto do menu na interface
+
+## Quit e sla
+Chamados por botões do menu, retomam o jogo e retornam para o menu inicial, respectivamente.
+
+## Page
+Instancia na tela a página cujo botão foi clicado
 
